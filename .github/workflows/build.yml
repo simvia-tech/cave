@@ -2,6 +2,13 @@ name: Builds
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      artifact-name:
+        description: "Prefix for artifact names (e.g. 'manual-', 'test-rc1-')"
+        required: false
+        default: "manual-"
+        type: string
   workflow_call:
     inputs:
       artifact-name:
@@ -72,14 +79,14 @@ jobs:
         uses: actions/upload-artifact@v4
         id: upload-bin
         with:
-          name: ${{ inputs.artifact-name }}compiled-binary
+          name: ${{ inputs.artifact-name || '' }}compiled-binary
           path: target/x86_64-unknown-linux-musl/release/cave
 
       - name: Upload man page
         uses: actions/upload-artifact@v4
         id: upload-man
         with:
-          name: ${{ inputs.artifact-name }}man-page
+          name: ${{ inputs.artifact-name || '' }}man-page
           path: man/cave.1
 
       - name: Cache cargo tools
@@ -106,12 +113,12 @@ jobs:
         uses: actions/upload-artifact@v4
         id: upload-deb
         with:
-          name: ${{ inputs.artifact-name }}deb-package
+          name: ${{ inputs.artifact-name || '' }}deb-package
           path: target/x86_64-unknown-linux-musl/debian/*
 
       - name: Upload RPM package
         uses: actions/upload-artifact@v4
         id: upload-rpm   
         with:
-          name: ${{ inputs.artifact-name }}rpm-package
+          name: ${{ inputs.artifact-name || '' }}rpm-package
           path: target/x86_64-unknown-linux-musl/generate-rpm/*
