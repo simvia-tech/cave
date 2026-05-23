@@ -1,5 +1,7 @@
 name: unitests
-on: [push]
+on:
+  push:
+  workflow_call:
 jobs:
   run-cargo-unitests:
     runs-on: ubuntu-latest
