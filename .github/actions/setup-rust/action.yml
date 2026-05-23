@@ -1,0 +1,43 @@
+name: "Setup Rust"
+description: >
+  Install system build dependencies and a stable Rust toolchain.
+  Optionally adds a cross-compilation target. Does not configure cargo cache;
+  callers manage their own cache strategy.
+
+inputs:
+  target:
+    description: "Optional rustup target to add (e.g. x86_64-unknown-linux-musl)."
+    required: false
+    default: ""
+  apt-packages:
+    description: "Space-separated list of apt packages to install."
+    required: false
+    default: "pkg-config libssl-dev protobuf-compiler"
+  sudo:
+    description: >
+      Whether to prefix apt-get calls with sudo. Set to "false" when running
+      inside a container where sudo is unavailable (e.g. rust:bullseye).
+    required: false
+    default: "true"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install system dependencies
+      shell: bash
+      run: |
+        if [ "${{ inputs.sudo }}" = "true" ]; then
+          SUDO="sudo"
+        else
+          SUDO=""
+        fi
+        $SUDO apt-get update
+        $SUDO apt-get install -y ${{ inputs.apt-packages }}
+
+    - name: Install Rust toolchain
+      uses: dtolnay/rust-toolchain@stable
+
+    - name: Add rustup target
+      if: ${{ inputs.target != '' }}
+      shell: bash
+      run: rustup target add ${{ inputs.target }}

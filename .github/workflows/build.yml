@@ -58,11 +58,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-target-
 
-      - name: Install system dependencies
-        run: apt-get update && apt-get install -y protobuf-compiler musl musl-dev musl-tools pkg-config
-
-      - name: Install rustup depencencies
-        run: rustup target add x86_64-unknown-linux-musl
+      - name: Install system dependencies and Rust toolchain
+        uses: ./.github/actions/setup-rust
+        with:
+          target: x86_64-unknown-linux-musl
+          apt-packages: "protobuf-compiler musl musl-dev musl-tools pkg-config"
+          sudo: "false"
 
       - name: Build release binary
         run: cargo build --release --target x86_64-unknown-linux-musl
