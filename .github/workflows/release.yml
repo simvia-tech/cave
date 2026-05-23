@@ -34,7 +34,7 @@ jobs:
     needs: [build, unitest, e2e]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Extract version from tag
         id: version
