@@ -12,15 +12,18 @@ mod cli;
 mod config;
 mod docker;
 mod manage;
+mod qarnot;
+mod qarnot_commands;
 mod telemetry;
 
 use clap::Parser;
-use cli::{Cli, Command, ConfigAction};
+use cli::{Cli, Command, ConfigAction, QarnotAction};
 use config::*;
 use env_logger::Builder;
 use log::debug;
 use log::LevelFilter;
 use manage::*;
+use qarnot_commands::*;
 use std::env;
 use std::io;
 use std::process;
@@ -94,6 +97,34 @@ fn main() -> io::Result<()> {
                 // ConfigAction::EraseRegistry => set_registry(None),
             }
         }
+        Command::Submit {
+            export_file,
+            name,
+            hardware,
+            wait,
+        } => submit_qarnot(export_file, name, hardware, wait),
+        Command::Qarnot { action } => match action {
+            QarnotAction::Config {
+                token,
+                email,
+                api_url,
+                profile,
+                docker_tag,
+                slots,
+                hardware,
+                local,
+            } => qarnot_config_set(
+                token, email, api_url, profile, docker_tag, slots, hardware, local,
+            ),
+            QarnotAction::Show => qarnot_config_show(),
+            QarnotAction::List => qarnot_list_jobs(),
+            QarnotAction::Status { uuid } => qarnot_status(&uuid),
+            QarnotAction::Download { uuid, output } => qarnot_download(&uuid, output),
+            QarnotAction::Stdout { uuid } => qarnot_stdout(&uuid),
+            QarnotAction::Stderr { uuid } => qarnot_stderr(&uuid),
+            QarnotAction::Abort { uuid } => qarnot_abort(&uuid),
+            QarnotAction::Delete { uuid, purge } => qarnot_delete(&uuid, purge),
+        },
     };
 
     if let Err(e) = result {

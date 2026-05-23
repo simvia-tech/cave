@@ -1,0 +1,21 @@
+name: unittests
+on:
+  push:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  run-cargo-unittests:
+    runs-on: ubuntu-latest
+    steps:
+      - run: docker info
+      - name: Check out repository code
+        uses: actions/checkout@v5
+      - name: Install system dependencies and Rust toolchain
+        uses: ./.github/actions/setup-rust
+      - name: Pull Docker image
+        run: docker pull simvia/code_aster:17.3.1
+      - name: Run tests
+        run: cargo test

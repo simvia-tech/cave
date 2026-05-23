@@ -5,6 +5,10 @@ on:
       artifact-id:
         required: true
         type: string
+
+permissions:
+  contents: read
+
 jobs:
   run-e2e-tests:
     runs-on: ubuntu-22.04

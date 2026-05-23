@@ -61,6 +61,8 @@ pub enum CaveError {
     TelemetryError(String),
     /// Error parsing version from GitHub
     VersionParseError(String),
+    /// Qarnot integration error (API, S3, config).
+    QarnotError(String),
 }
 
 impl fmt::Display for CaveError {
@@ -98,6 +100,8 @@ impl fmt::Display for CaveError {
             write!(f, "telemetry error: {}", msg),
             CaveError::VersionParseError(msg) =>
                 write!(f, "Version parse error: {}", msg),
+            CaveError::QarnotError(msg) =>
+                write!(f, "Qarnot error: {}", msg),
         }
     }
 }
@@ -105,6 +109,12 @@ impl fmt::Display for CaveError {
 impl From<io::Error> for CaveError {
     fn from(e: io::Error) -> Self {
         CaveError::IoError(e)
+    }
+}
+
+impl From<crate::qarnot::error::QarnotError> for CaveError {
+    fn from(e: crate::qarnot::error::QarnotError) -> Self {
+        CaveError::QarnotError(e.to_string())
     }
 }
 
@@ -209,12 +219,18 @@ pub fn run_aster(args: &Vec<String>) -> Result<(), CaveError> {
         _ => (None, args.to_vec()),
     };
 
-    docker_aster(&version, DockerMode::RunAster { export_file: &export, args: &rest_args })?;
+    docker_aster(
+        &version,
+        DockerMode::RunAster {
+            export_file: &export,
+            args: &rest_args,
+        },
+    )?;
     Ok(())
 }
 
-/// Start interactive shell in the container 
-/// 
+/// Start interactive shell in the container
+///
 /// # Errors
 /// - [`CaveError::VersionNotInstalled`] if the configured version is not installed locally.
 /// - [`CaveError::FileNotFound`] if the `.export` file does not exist.
@@ -229,7 +245,6 @@ pub fn shell_aster() -> Result<(), CaveError> {
     docker_aster(&version, DockerMode::Shell)?;
     Ok(())
 }
-
 
 /// Prints a list of locally available versions filtered by an optionnal prefix.
 ///
