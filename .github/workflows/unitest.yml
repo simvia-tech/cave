@@ -10,7 +10,7 @@ jobs:
     steps:
       - run: docker info
       - name: Check out repository code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
       - name: Install dependencies
         run: |
           sudo apt-get update
@@ -35,7 +35,7 @@ jobs:
       - if: always()
         run: cp target/nextest/ci/junit.xml reports/junit-rust.xml || true
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reports-rust
           path: reports/
@@ -51,7 +51,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         continue-on-error: true  # no test job uploaded reports
         with:
           pattern: reports-*
@@ -305,7 +305,7 @@ jobs:
       CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: reports-*
           path: reports/
