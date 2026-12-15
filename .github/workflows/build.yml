@@ -34,10 +34,10 @@ jobs:
       image: rust:bullseye
     steps:
       - name: Check out repository code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Cache cargo registry
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry/index/
@@ -48,7 +48,7 @@ jobs:
             ${{ runner.os }}-cargo-registry-
 
       - name: Cache cargo target
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: target/
           key: ${{ runner.os }}-cargo-target-${{ hashFiles('**/Cargo.lock') }}
@@ -65,21 +65,21 @@ jobs:
         run: cargo build --release --target x86_64-unknown-linux-musl
 
       - name: Upload compiled binary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         id: upload-bin
         with:
           name: ${{ inputs.artifact-name }}compiled-binary
           path: target/x86_64-unknown-linux-musl/release/cave
 
       - name: Upload man page
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         id: upload-man
         with:
           name: ${{ inputs.artifact-name }}man-page
           path: man/cave.1
 
       - name: Cache cargo tools
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cargo/bin/
           key: ${{ runner.os }}-cargo-tools-${{ hashFiles('**/Cargo.toml') }}
@@ -101,14 +101,14 @@ jobs:
         continue-on-error: true   # optional
 
       - name: Upload Debian package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         id: upload-deb
         with:
           name: ${{ inputs.artifact-name }}deb-package
           path: target/x86_64-unknown-linux-musl/debian/*
 
       - name: Upload RPM package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         id: upload-rpm   
         with:
           name: ${{ inputs.artifact-name }}rpm-package
